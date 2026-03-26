@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Firebase Beast Mode - Locked</title>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #d946ef;
+        }
+
+        /* 1. LOCK VIEWPORT & PREVENT SCROLL */
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            margin: 0;
+            background-color: #020617;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+        }
+
+        /* 2. THE BEAST SHELL */
+        .beast-card {
+            background: rgba(2, 6, 23, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            /* Prevents overflow on short screens */
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            /* CRITICAL: Keeps the slider contained */
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Tactical corner accents */
+        .beast-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--primary);
+            clip-path: polygon(0 0, 15% 0, 0 15%);
+            z-index: 20;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        /* 3. SLIDER ENGINE */
+        .form-slider {
+            display: flex;
+            width: 200%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .form-section {
+            width: 50%;
+            padding: 2.5rem 2rem;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+            /* Internal scroll only if content > max-height */
+            scrollbar-width: none;
+        }
+
+        .form-section::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slide-active {
+            transform: translateX(-50%);
+        }
+
+        /* 4. BEAST INPUTS */
+        .beast-input {
+            background: rgba(15, 23, 42, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.2s ease;
+        }
+
+        .beast-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+            outline: none;
+        }
+
+        /* 5. RESPONSIVE SCALE */
+        @media (max-width: 480px) {
+            .form-section {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.75rem !important;
+            }
+
+            .beast-card {
+                max-height: 95vh;
+            }
+        }
+
+        /* BEAST TOAST */
+        .beast-toast {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #020617, #0f172a);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            border-left: 4px solid var(--primary);
+            color: white;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        /* SUCCESS */
+        .toast-success {
+            border-left: 4px solid #22c55e;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+        }
+
+        /* ERROR */
+        .toast-error {
+            border-left: 4px solid #ef4444;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
+        }
+
+        /* INFO */
+        .toast-info {
+            border-left: 4px solid #6366f1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-600/20 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-600/20 rounded-full blur-[120px]">
+        </div>
+    </div>
+
+    <main class="beast-card z-10">
+        <div id="master-slider" class="form-slider">
+
+            <div class="form-section">
+                <header class="mb-8">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="h-1 w-8 bg-indigo-500"></div>
+                        <span
+                            class="text-[10px] tracking-[.3em] text-indigo-400 font-bold uppercase">Initialise_Beast</span>
+                    </div>
+                    <h1 class="text-3xl font-black text-white uppercase italic">Create<br>Account</h1>
+                </header>
+
+                <div class="space-y-4">
+                    <input type="email" id="semail" class="beast-input w-full px-4 py-3.5 rounded-lg text-sm"
+                        placeholder="USER_EMAIL">
+                    <input type="password" id="spassword" class="beast-input w-full px-4 py-3.5 rounded-lg text-sm"
+                        placeholder="ACCESS_KEY">
+
+                    <div class="flex gap-2">
+                        <button id="google-signup"
+                            class="beast-input w-14 h-14 flex items-center justify-center rounded-lg hover:bg-slate-800 transition-all">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12.48 10.92v3.28h7.84c-.24 1.84-.908 3.152-1.928 4.176-1.02 1.024-2.6 2.12-5.912 2.12-5.388 0-9.712-4.324-9.712-9.712s4.324-9.712 9.712-9.712c2.928 0 5.12 1.136 6.712 2.624l2.308-2.308C19.21 1.144 16.38 0 12.48 0 5.868 0 0 5.868 0 12.48s5.868 12.48 12.48 12.48c3.756 0 6.592-1.212 8.844-3.528 2.32-2.32 3.052-5.512 3.052-8.128 0-.792-.068-1.548-.192-2.308h-11.7z" />
+                            </svg>
+                        </button>
+                        <button id="signup"
+                            class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-widest rounded-lg transition-all active:scale-95">
+                            Sign Up
+                        </button>
+                    </div>
+                </div>
+
+                <footer class="mt-10 flex justify-center">
+                    <button id="signin-toggle"
+                        class="beast-toggle group text-[10px] text-slate-400 font-bold uppercase rounded-sm">
+                        <div class="scan-line"></div>
+                        <span class="relative z-10">Already Have an Account? LOGIN</span>
+                    </button>
+                </footer>
+            </div>
+
+            <div class="form-section">
+                <header class="mb-8">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="h-1 w-8 bg-fuchsia-500"></div>
+                        <span
+                            class="text-[10px] tracking-[.3em] text-fuchsia-400 font-bold uppercase">Verify_Identity</span>
+                    </div>
+                    <h1 class="text-3xl font-black text-white uppercase italic">Welcome<br>Back</h1>
+                </header>
+
+                <div class="space-y-4">
+                    <input type="email" id="lemail"
+                        class="beast-input w-full px-4 py-3.5 rounded-lg text-sm border-fuchsia-500/20 focus:border-fuchsia-500 focus:shadow-[0_0_10px_rgba(217,70,239,0.2)]"
+                        placeholder="USER_EMAIL">
+                    <input type="password" id="lpassword"
+                        class="beast-input w-full px-4 py-3.5 rounded-lg text-sm border-fuchsia-500/20 focus:border-fuchsia-500 focus:shadow-[0_0_10px_rgba(217,70,239,0.2)]"
+                        placeholder="ACCESS_KEY">
+
+                    <button id="login"
+                        class="w-full py-3.5 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold uppercase tracking-widest rounded-lg transition-all active:scale-95">
+                        Sign In
+                    </button>
+                </div>
+
+                <footer class="mt-10 flex justify-center">
+                    <button id="signup-toggle"
+                        class="beast-toggle group text-[10px] text-slate-400 font-bold uppercase rounded-sm">
+                        <div class="scan-line"></div>
+                        <span class="relative z-10">Don't Have an Account? SIGNUP</span>
+                    </button>
+                </footer>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const slider = document.getElementById('master-slider');
+        const toSignIn = document.getElementById('signin-toggle');
+        const toSignUp = document.getElementById('signup-toggle');
+
+        toSignIn.addEventListener('click', () => {
+            slider.classList.add('slide-active');
+            // Change theme color dynamically
+            document.documentElement.style.setProperty('--primary', 'var(--secondary)');
+        });
+
+        toSignUp.addEventListener('click', () => {
+            slider.classList.remove('slide-active');
+            document.documentElement.style.setProperty('--primary', '#6366f1');
+        });
+
+        // Maintain existing logic links
+        document.getElementById('signup').addEventListener('click', () => handleAuth('signup'));
+        document.getElementById('login').addEventListener('click', () => handleAuth('signin'));
+
+        function handleAuth(type) {
+            console.log(`Protocol ${type} initiated.`);
+        }
+    </script>
+    <script type="module" src="./firebase/auth.js"></script>
+</body>
+
+</html>

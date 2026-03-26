@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHM | Quantum Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+        }
+
+        /* Animated Mesh Gradient Background */
+        .mesh-gradient {
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .neo-input {
+            background: rgba(2, 6, 23, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            transition: all 0.3s ease;
+        }
+
+        .neo-input:focus {
+            border-color: #22d3ee !important;
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22d3ee;
+        }
+
+        /* BEAST TOAST */
+        .beast-toast {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #020617, #0f172a);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            border-left: 4px solid var(--primary);
+            color: white;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        /* SUCCESS */
+        .toast-success {
+            border-left: 4px solid #22c55e;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+        }
+
+        /* ERROR */
+        .toast-error {
+            border-left: 4px solid #ef4444;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
+        }
+
+        /* INFO */
+        .toast-info {
+            border-left: 4px solid #6366f1;
+        }
+    </style>
+</head>
+
+<body class="mesh-gradient min-h-screen text-slate-200 p-4 md:p-12 flex flex-col items-center">
+
+    <div id="loginGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 backdrop-blur-xl">
+        <div class="glass-dark w-full max-w-md p-10 rounded-[2.5rem] border border-cyan-500/20 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex p-4 bg-cyan-500/10 rounded-3xl mb-4">
+                    <i data-lucide="shield-check" class="w-10 h-10 text-cyan-400"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white tracking-tight">SECURITY CHECK</h2>
+                <p class="text-slate-400 text-xs uppercase tracking-widest mt-1">Authorized Access Only</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Access Key</label>
+                    <input type="password" id="accessKey"
+                        class="neo-input w-full px-5 py-4 rounded-2xl outline-none text-center tracking-[1em] font-bold"
+                        placeholder="••••">
+                </div>
+                <button onclick="checkAuth()"
+                    class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black py-4 rounded-2xl shadow-lg shadow-cyan-500/20 transition-all uppercase tracking-[0.2em] text-xs">
+                    Decrypt Terminal
+                </button>
+                <p id="errorMessage" class="text-rose-500 text-[10px] font-bold uppercase text-center hidden">Invalid
+                    Access Protocol</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainDashboard" class="hidden w-full max-w-4xl space-y-8 relative z-10">
+        <div class="flex flex-col md:flex-row justify-between items-end gap-4 mb-10">
+            <div>
+                <h1 class="text-4xl font-black tracking-tighter text-white">
+                    QUANTUM<span class="text-cyan-400">CORE</span>
+                </h1>
+                <p class="text-slate-400 font-medium tracking-widest text-xs uppercase">Inventory Deployment Terminal
+                    v2.0</p>
+            </div>
+            <button onclick="logout()"
+                class="text-[10px] font-bold uppercase text-rose-400 border border-rose-400/20 px-4 py-2 rounded-xl hover:bg-rose-400/10">Terminate
+                Session</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-dark rounded-[2rem] p-8">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="p-3 bg-cyan-500/10 rounded-2xl">
+                            <i data-lucide="zap" class="w-6 h-6 text-cyan-400"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white">Deploy Asset</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Target Collection</label>
+                            <input type="text" id="collection"
+                                class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm"
+                                placeholder="e.g. products">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Target Collection</label>
+                            <div class="flex gap-2">
+                                <select id="collection"
+                                    class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm appearance-none">
+                                    <option value="products">products (Default)</option>
+                                </select>
+                                <button onclick="addNewCollectionPrompt()"
+                                    class="bg-cyan-500/10 text-cyan-400 px-4 rounded-2xl border border-cyan-500/20 hover:bg-cyan-500/20">+</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Identity</label>
+                            <input type="text" id="document"
+                                class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm"
+                                placeholder="Product Title">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Credits ($)</label>
+                                <input type="text" id="field"
+                                    class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm"
+                                    placeholder="Price">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Description</label>
+                                <input type="text" id="value"
+                                    class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm"
+                                    placeholder="Brief info">
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase ml-2">Visual Source
+                                (URL)</label>
+                            <input type="text" id="imageLink"
+                                class="neo-input w-full px-5 py-3.5 rounded-2xl outline-none text-sm"
+                                placeholder="https://assets.com/img.jpg">
+                        </div>
+                        <button id="addProduct"
+                            class="group w-full mt-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black py-4 rounded-2xl shadow-xl shadow-cyan-500/20 transition-all transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+                            Execute Deployment
+                            <i data-lucide="arrow-right"
+                                class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="glass-dark rounded-[2rem] overflow-hidden flex flex-col h-full border border-cyan-500/10">
+                    <div class="px-8 py-6 border-b border-white/5 bg-white/5 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i>
+                            <h2 class="font-bold text-white uppercase tracking-widest text-sm">Live Inventory Stream
+                            </h2>
+                        </div>
+                        <span id="itemCount"
+                            class="bg-cyan-500/10 text-cyan-400 px-3 py-1 rounded-lg text-[10px] font-black border border-cyan-500/20">0
+                            UNITS</span>
+                    </div>
+                    <div class="p-2">
+                        <ul id="productList" class="space-y-2 max-h-[500px] overflow-y-auto p-4">
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AUTH_KEY = "admin"; // Set your password here
+
+        function checkAuth() {
+            const input = document.getElementById('accessKey').value;
+            const error = document.getElementById('errorMessage');
+
+            if (input.toLowerCase() === AUTH_KEY) {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                renderView();
+            } else {
+                error.classList.remove('hidden');
+                document.getElementById('accessKey').value = "";
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            location.reload();
+        }
+
+        function renderView() {
+            const isAuth = sessionStorage.getItem('isLoggedIn');
+            const gate = document.getElementById('loginGate');
+            const dashboard = document.getElementById('mainDashboard');
+
+            if (isAuth === 'true') {
+                gate.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+            } else {
+                gate.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+            }
+        }
+
+        // Run check on page load
+        window.onload = renderView;
+    </script>
+
+    <script>lucide.createIcons();</script>
+    <script type="module" src="./firestore.js"></script>
+</body>
+
+</html>
